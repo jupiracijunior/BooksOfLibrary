@@ -1,5 +1,7 @@
 package model;
 
+import utils.Validator;
+
 import javax.swing.text.html.HTMLDocument;
 import java.util.*;
 
@@ -13,15 +15,10 @@ public class Library {
             if (bookIterator.getTitle().equals(newBook.getTitle())) { // Verifica se ja existe pelo titulo
                 bookIterator.setQtd(bookIterator.getQtd() + 1); // Adiciona mais um a quantidade existente deste livro no ArrayList
 
-                // Adiciona mais um a quantidade existente deste livro na isbn
-                for (Map.Entry<String, Book> element : isbn.entrySet()) {
-                    String mapKey = element.getKey();
+                String mapKey = Validator.itemInMapIterator(isbn, newBook.getISBN());
 
-                    if (mapKey.equals(newBook.getISBN())) {
-                        isbn.get(mapKey).setQtd(isbn.get(mapKey).getQtd() + 1);
-                        storage.put(mapKey, storage.get(mapKey) + 1); // Adiciona mais um a quantidade existente deste livro no storage
-                    }
-                }
+                isbn.get(mapKey).setQtd(isbn.get(mapKey).getQtd() + 1);
+                storage.put(mapKey, storage.get(mapKey) + 1); // Adiciona mais um a quantidade existente deste livro no storage
 
                 // Retorna uma mensagem para o usuario
                 return "=> This title already exists. A new book add at the storage.";
@@ -30,19 +27,15 @@ public class Library {
             if (bookIterator.getISBN().equals(newBook.getISBN())) { // Verifica se ja existe pela ISBN
                 bookIterator.setQtd(bookIterator.getQtd() + 1); // Adiciona mais um a quantidade existente deste livro no ArrayList
 
-                // Adiciona mais um a quantidade existente deste livro no Map
-                for (Map.Entry<String, Book> element : isbn.entrySet()) {
-                    String mapKey = element.getKey();
+                String mapKey = Validator.itemInMapIterator(isbn, newBook.getISBN());
 
-                    if (mapKey.equals(newBook.getISBN())) {
-                        isbn.get(mapKey).setQtd(isbn.get(mapKey).getQtd() + 1);
-                        storage.put(mapKey, storage.get(mapKey) + 1); // Adiciona mais um a quantidade existente deste livro no storage
-                    }
-                }
+                isbn.get(mapKey).setQtd(isbn.get(mapKey).getQtd() + 1);
+                storage.put(mapKey, storage.get(mapKey) + 1); // Adiciona mais um a quantidade existente deste livro no storage
 
-                // Retorna uma mensagem para o usuario
-                return "=> This ISBN already exists. A new book add at the storage.";
             }
+
+            // Retorna uma mensagem para o usuario
+            return "=> This ISBN already exists. A new book add at the storage.";
         }
 
         books.add(newBook);
@@ -50,6 +43,7 @@ public class Library {
         storage.put(newBook.getISBN(), newBook.getQtd());
         return "";
     }
+
 
     public void removeBook(StringBuilder panelIsbn) {
         String mapKey = "";
@@ -80,21 +74,16 @@ public class Library {
     }
 
     public void removeBook(String title) {
-        int index = 0;
 
-        for (Book book : books) {
-            if (!book.getTitle().equals(title)) {
-                index += 1;
-            } else {
-                if (book.getQtd() == 0) {
-                    isbn.remove(books.get(index).getISBN());
-                    storage.remove(books.get(index).getISBN());
-                    books.remove(index);
-                    return;
-                }
-            }
+        int index = Validator.booksIterator(books, title);
+
+        if (books.get(index).getQtd() == 0) {
+            isbn.remove(books.get(index).getISBN());
+            storage.remove(books.get(index).getISBN());
+            books.remove(index);
+            return;
         }
-
+        
         storage.put(books.get(index).getISBN(), books.get(index).getQtd() - 1); // Decrementa um na quantidade de livros no storage
         isbn.get(books.get(index).getISBN()).setQtd(isbn.get(books.get(index).getISBN()).getQtd() - 1); // Decrementa um na quantidade de livros na isbn
         books.get(index).setQtd(books.get(index).getQtd() - 1); // decrementa um na quantidade de livros no ArrayList
@@ -182,13 +171,7 @@ public class Library {
     }
 
     public String toLendForTitle(String title) {
-        int index = 0;
-
-        for (Book book : this.books) {
-            if (!book.getTitle().toLowerCase().equals(title.toLowerCase())) {
-                index += 1;
-            }
-        }
+        int index = Validator.booksIterator(books, title);
 
         String bookIsbn = this.books.get(index).getISBN();
 
